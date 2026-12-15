@@ -16,8 +16,18 @@ export function QuickReportButton(
     const [capturedCoords, setCapturedCoords] = React.useState<{ latitude: string; longitude: string } | null>(null);
     const [isPressed, setIsPressed] = React.useState(false);
     const videoRef = React.useRef<HTMLVideoElement>(null);
+    const streamRef = React.useRef<MediaStream | null>(null);
     const fileInputRef = React.useRef<HTMLInputElement>(null);
 
+    const attachVideo = React.useCallback((video: HTMLVideoElement | null) => {
+        videoRef.current = video;
+        if (video) video.srcObject = streamRef.current;
+    }, []);
+
+    React.useEffect(() => () => {
+        streamRef.current?.getTracks().forEach((track) => track.stop());
+        streamRef.current = null;
+    }, []);
 
     const fileToBase64 = (file: File): Promise<string> => {
     return new Promise<string>((resolve, reject) => {
@@ -71,11 +81,8 @@ export function QuickReportButton(
 
         try {
             if (cameraPromise) {
-                const stream = await cameraPromise;
-                if (videoRef.current) {
-                    videoRef.current.srcObject = stream;
-                    setIsCameraOpen(true);
-                }
+                streamRef.current = await cameraPromise;
+                setIsCameraOpen(true);
             }
         } catch (error) {
             console.error("Ошибка при открытии камеры:", error);
@@ -160,11 +167,9 @@ export function QuickReportButton(
     };
 
     const closeCamera = () => {
-        if (videoRef.current && videoRef.current.srcObject) {
-            const stream = videoRef.current.srcObject as MediaStream;
-            stream.getTracks().forEach(track => track.stop());
-            videoRef.current.srcObject = null;
-        }
+        streamRef.current?.getTracks().forEach(track => track.stop());
+        streamRef.current = null;
+        if (videoRef.current) videoRef.current.srcObject = null;
         setIsCameraOpen(false);
     };
 
@@ -261,7 +266,7 @@ export function QuickReportButton(
                 <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50">
                     <div className="relative max-w-full max-h-full">
                         <video
-                            ref={videoRef}
+                            ref={attachVideo}
                             autoPlay
                             playsInline
                             className="max-w-full max-h-full rounded-lg"
