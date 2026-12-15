@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, mock, spyOn, test } from "bun:test";
 import { usersRelations, user } from "@/db/schema";
 import { RedisDrizzleCache } from "@/db/redis-cache";
-import { rabbitMQ } from "@/utils/rabbitmq";
+import { rabbitMQ, RabbitMQService } from "@/utils/rabbitmq";
 import { sendEmail } from "@/utils/email";
 
 const fake = {
@@ -56,6 +56,21 @@ function broker() {
   fake.connect.mockResolvedValue(connection);
   return { channel, connection };
 }
+
+test.each([["1", "rabbitmq"], ["", "localhost"]])("broker chooses %s runtime (%s)", async (mode, host) => {
+  const saved = process.env.IN_CONTAINER;
+  process.env.IN_CONTAINER = mode;
+  broker();
+  const queue = new RabbitMQService();
+  try {
+    await queue.connect();
+    expect(fake.connect).toHaveBeenCalledWith(expect.stringContaining(`@${host}:5672`));
+  } finally {
+    await queue.close();
+    if (saved === undefined) delete process.env.IN_CONTAINER;
+    else process.env.IN_CONTAINER = saved;
+  }
+});
 
 test("queue refuses publishing without a channel and declares required retry topology", async () => {
   await expect(rabbitMQ.notifyIssueCreated({ issueId: 7, createdAt: new Date(0) })).rejects.toThrow("channel not available");

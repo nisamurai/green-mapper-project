@@ -13,3 +13,4 @@ docker-compose*
 .gitignore
 coverage
 coverage.*
+.unit-case-trace

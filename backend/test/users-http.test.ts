@@ -3,6 +3,7 @@ import { withSession, http, updateChain } from "./http-fixture";
 import { findUsers, transaction, findUser } from "./fixtures/dependencies";
 import { usersRouter } from "@/routes/users";
 import Elysia from "elysia";
+import { createSwaggerMiddleware } from "@/middleware/swagger";
 
 afterEach(() => {
   mock.restore();
@@ -62,8 +63,7 @@ test.each([["false", 404], ["true", 200]])("Swagger DEVELOPMENT=%s", async (valu
   const original = process.env.DEVELOPMENT;
   try {
     process.env.DEVELOPMENT = value;
-    const { swaggerMiddleware } = await import(`../src/middleware/swagger.ts?mode=${value}`);
-    const app = new Elysia().use(swaggerMiddleware).get("/health", () => "ok");
+    const app = new Elysia().use(createSwaggerMiddleware()).get("/health", () => "ok");
     await app.modules;
     expect((await app.handle(http("/swagger/json"))).status).toBe(status);
   } finally {

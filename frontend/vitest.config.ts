@@ -9,6 +9,7 @@ export default defineConfig({
     outputFile: { junit: "coverage/junit.xml" },
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],
+    globalSetup: ["./src/test/trace-setup.ts"],
     css: true,
     coverage: {
       provider: "istanbul",

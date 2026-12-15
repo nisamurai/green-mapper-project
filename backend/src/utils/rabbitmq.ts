@@ -1,7 +1,7 @@
 import amqp, { ChannelModel, ConfirmChannel } from "amqplib";
 import crypto from "crypto";
 
-class RabbitMQService {
+export class RabbitMQService {
   private connection: ChannelModel | null = null;
   private channel: ConfirmChannel | null = null;
   private isConnecting: boolean = false;

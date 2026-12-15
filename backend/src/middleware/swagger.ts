@@ -2,7 +2,7 @@ import { rainbowColorInkantation } from "@/utils/rainbow";
 import swagger from "@elysiajs/swagger";
 import Elysia from "elysia";
 
-export const swaggerMiddleware = new Elysia().use((app) => {
+export const createSwaggerMiddleware = () => new Elysia().use((app) => {
 	if (process.env.DEVELOPMENT === "true") {
 		app.use(
 			swagger({
@@ -212,3 +212,5 @@ export const swaggerMiddleware = new Elysia().use((app) => {
 
 	return app;
 });
+
+export const swaggerMiddleware = createSwaggerMiddleware();

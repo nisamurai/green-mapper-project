@@ -13,6 +13,8 @@ unit:
       - backend/coverage/
       - frontend/coverage/
       - worker/coverage/
+      - coverage/unit-summary.json
+      - coverage/unit-functions.md
     reports:
       junit:
         - backend/coverage/junit.xml
