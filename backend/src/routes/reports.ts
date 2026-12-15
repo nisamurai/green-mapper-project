@@ -83,7 +83,7 @@ export const reportsRouter = new Elysia({ prefix: "/reports" })
         // 1 degree of latitude ≈ 111 km
         const latRange = distance / 111;
 
-        if (latitude && !isNaN(latitude)) {
+        if (latitude !== undefined && !isNaN(latitude)) {
           filters.push(
             and(
               gte(schema.issues.latitude, (latitude - latRange).toString()),
@@ -92,10 +92,10 @@ export const reportsRouter = new Elysia({ prefix: "/reports" })
           );
         }
 
-        if (longitude && !isNaN(longitude)) {
+        if (longitude !== undefined && !isNaN(longitude)) {
           let lngRange = latRange;
 
-          if (latitude && !isNaN(longitude)) {
+          if (latitude !== undefined && !isNaN(latitude)) {
             // Adjust longitude range based on latitude
             // cos(latitude in radians) * 111 km per degree at equator
             lngRange = distance / (111 * Math.cos((latitude * Math.PI) / 180));
