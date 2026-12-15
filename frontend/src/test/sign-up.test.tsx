@@ -58,6 +58,27 @@ beforeEach(() => {
 	auth.refetch.mockResolvedValue(undefined);
 });
 
+it.each([
+	["Имя", "x"],
+	["Имя", "x".repeat(31)],
+	["Имя", "Имя"],
+	["Почта", "invalid"],
+	["Пароль", "x".repeat(7)],
+	["Пароль", "x".repeat(31)],
+	["Повторите пароль", "other password"],
+])("F_Reg_1–4: invalid %s is blocked", async (label, value) => {
+	mount();
+	const values = { Имя: "UnitUser", Почта: "unit@example.invalid", Пароль: "UnitPass123", "Повторите пароль": "UnitPass123" };
+	for (const [name, defaultValue] of Object.entries(values)) {
+		fireEvent.change(screen.getByLabelText(name, { exact: true }), { target: { value: name === label ? value : defaultValue } });
+	}
+	await act(async () => fireEvent.click(screen.getByRole("button", { name: "Зарегистрироваться" })));
+	expect(auth.signUp).not.toHaveBeenCalled();
+	const invalid = screen.getByLabelText(label, { exact: true });
+	if (label === "Почта") expect(invalid).toBeInvalid();
+	else expect(invalid).toHaveAttribute("aria-invalid", "true");
+});
+
 describe("registration redirect", () => {
 	it("waits for the new user's shared session and preserves the full return address and state", async () => {
 		const view = mount("/app/dashboard/profile?section=security#password");
