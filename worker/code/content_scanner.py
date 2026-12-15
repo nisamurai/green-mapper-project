@@ -79,7 +79,7 @@ class OllamaContentScanner(ContentScanner):
         from aiohttp import ClientSession, ClientTimeout
         from aiohttp_retry import RetryClient, RandomRetry
 
-        timeout = ClientTimeout(total=10)
+        timeout = ClientTimeout(total=float(os.getenv("OLLAMA_TIMEOUT_SECONDS", "10")))
         retry_options = RandomRetry(attempts=5)
         try:
             async with ClientSession(timeout=timeout) as session:
