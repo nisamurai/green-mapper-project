@@ -1,4 +1,5 @@
-FROM oven/bun:1.2.10 AS builder
+FROM oven/bun:1.2.23 AS builder
+COPY --from=node:22.14.0-bookworm-slim /usr/local/bin/node /usr/local/bin/node
 WORKDIR /app
 
 # Create .env file with printf
@@ -12,7 +13,7 @@ RUN printf '%s\n'                                               \
 COPY bun.lock package.json ./
 RUN bun install --frozen-lockfile
 COPY . .
-RUN bunx --bun vite build
+RUN bun run build
 
 FROM caddy:alpine
 COPY --from=builder /app/dist /srv

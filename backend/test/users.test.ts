@@ -25,3 +25,4 @@ describe("usersRouter", () => {
 
 
 
+import "./fixtures/dependencies";

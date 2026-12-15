@@ -1,9 +1,9 @@
-FROM oven/bun:1.2.9-alpine AS base
+FROM oven/bun:1.2.23-alpine AS base
 WORKDIR /app
 
 FROM base AS build
 COPY package.json bun.lock ./
-RUN bun install --frozen-lockfile --production
+RUN bun install --frozen-lockfile
 COPY . .
 RUN bun run build
 

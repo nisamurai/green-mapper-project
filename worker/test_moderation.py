@@ -1,4 +1,4 @@
-import unittest
+import asyncio
 
 from code.content_scanner import StubContentScanner
 from code.handle_issue_created import handle_issue_created
@@ -35,23 +35,20 @@ class RejectScanner(StubContentScanner):
         return await super().scan(issue, files)
 
 
-class ModerationTests(unittest.IsolatedAsyncioTestCase):
-    async def test_rejection_does_not_call_ollama_and_keeps_points(self):
-        api = MemoryIssueApi()
-        scanner = RejectScanner()
-        await handle_issue_created(
+def test_rejection_does_not_call_ollama_and_keeps_points():
+    api = MemoryIssueApi()
+    scanner = RejectScanner()
+    asyncio.run(
+        handle_issue_created(
             {"issueId": 7, "timestamp": "2026-01-01T00:00:00Z"},
             None,
             scanner,
             api,
             load_files=lambda issue: [],
         )
-        self.assertEqual(scanner.calls, 1)
-        self.assertTrue(api.mature)
-        self.assertEqual(api.issue["statusId"], 1)
-        self.assertTrue(api.issue["matureContent"])
-        self.assertEqual(api.points, 4)
-
-
-if __name__ == "__main__":
-    unittest.main()
+    )
+    assert scanner.calls == 1
+    assert api.mature is True
+    assert api.issue["statusId"] == 1
+    assert api.issue["matureContent"] is True
+    assert api.points == 4

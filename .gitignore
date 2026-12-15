@@ -5,3 +5,8 @@ coverage/
 *.log
 *.env
 __pycache__
+.coverage
+.test-deps/
+.pip-cache/
+.bun-cache/
+node_modules/

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host",
-    "build": "tsc -b && vite build",
+    "build": "bun run test:coverage && tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest",
@@ -60,6 +60,7 @@
     "@types/react-dom": "^19.1.2",
     "@types/react-window": "^2.0.0",
     "@vitejs/plugin-react": "^4.4.1",
+    "@vitest/coverage-istanbul": "2.1.9",
     "@vitest/coverage-v8": "^2.1.8",
     "@vitest/ui": "^2.1.8",
     "eslint": "^9.25.0",
