@@ -1,0 +1,20 @@
+unit:
+  image: python:3.13-bookworm
+  before_script:
+    - curl -fsSL https://bun.sh/install | bash -s -- bun-v1.2.23
+    - export PATH="$HOME/.bun/bin:$PATH"
+    - curl -fsSL https://nodejs.org/dist/v22.14.0/node-v22.14.0-linux-x64.tar.xz | tar -xJ -C /tmp
+    - export PATH="/tmp/node-v22.14.0-linux-x64/bin:$PATH"
+  script:
+    - sh scripts/build-unit.sh
+  artifacts:
+    when: always
+    paths:
+      - backend/coverage/
+      - frontend/coverage/
+      - worker/coverage/
+    reports:
+      junit:
+        - backend/coverage/junit.xml
+        - frontend/coverage/junit.xml
+        - worker/coverage/junit.xml

@@ -63,3 +63,4 @@ describe("reportsRouter", () => {
 	});
 });
 
+import "./fixtures/dependencies";

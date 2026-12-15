@@ -6,11 +6,11 @@
 		"format": "biome format --write src/**/*.ts",
 		"lint": "biome lint --write src/**/*.ts",
 		"check": "biome check --write src/**/*.ts",
-		"build": "bun build src/index.ts --minify --target=bun --outfile dist/app.js && bun build scripts/migrate.ts --minify --target=bun --outfile dist/migrate.js",
+		"build": "bun run test:coverage && bun build src/index.ts --minify --target=bun --outfile dist/app.js && bun build scripts/migrate.ts --minify --target=bun --outfile dist/migrate.js",
 		"start": "bun dist/migrate.js && bun dist/app.js",
 		"test": "bun test",
 		"test:watch": "bun test --watch",
-		"test:coverage": "bun test --coverage"
+		"test:coverage": "bun test ./test/ --preload ./scripts/unit-coverage.ts --preload ./test/fixtures/dependencies.ts --reporter junit --reporter-outfile coverage/junit.xml"
 	},
 	"dependencies": {
 		"@bogeychan/elysia-logger": "^0.1.10",
@@ -33,6 +33,7 @@
 		"@types/pg": "^8.11.14",
 		"bun-types": "latest",
 		"drizzle-kit": "^0.31.1",
+		"istanbul-lib-instrument": "^6.0.3",
 		"tsx": "^4.19.4"
 	},
 	"peerDependencies": {

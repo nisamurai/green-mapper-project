@@ -5,15 +5,20 @@ export default defineConfig({
   resolve: {alias: {"@": path.resolve(__dirname, "./src")}},
   test: {
     globals: true,
+    reporters: ["default", "junit"],
+    outputFile: { junit: "coverage/junit.xml" },
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],
     css: true,
     coverage: {
-      provider: "v8",
-      reporter: ["text", "json", "html", "lcov"],
+      provider: "istanbul",
+      reportOnFailure: true,
+      reporter: ["text-summary", "json", "html", "lcov"],
+      include: ["src/**/*.{ts,tsx}"],
       exclude: [
         "node_modules/",
         "src/test/",
+        "src/main.tsx",
         "**/*.d.ts",
         "**/*.config.*",
         "**/mockData",
