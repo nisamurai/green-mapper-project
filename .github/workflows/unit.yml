@@ -27,3 +27,5 @@ jobs:
             backend/coverage/
             frontend/coverage/
             worker/coverage/
+            coverage/unit-summary.json
+            coverage/unit-functions.md

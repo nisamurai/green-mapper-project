@@ -9,4 +9,5 @@ __pycache__
 .test-deps/
 .pip-cache/
 .bun-cache/
+.unit-case-trace/
 node_modules/

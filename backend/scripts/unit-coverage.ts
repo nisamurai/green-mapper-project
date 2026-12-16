@@ -9,6 +9,12 @@ const excluded = new Set(["index.ts", "db/db.ts", "issues/ports.ts"]);
 const modules = new Map<string, string>();
 const coverage = (globalThis.__coverage__ ??= {});
 
+function instrument(path: string) {
+  const instrumenter = createInstrumenter({ esModules: true, parserPlugins: ["typescript"], compact: false });
+  modules.set(path, instrumenter.instrumentSync(readFileSync(path, "utf8"), path));
+  coverage[path] = instrumenter.lastFileCoverage();
+}
+
 function register(directory: string) {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     const path = join(directory, entry.name);
@@ -17,18 +23,26 @@ function register(directory: string) {
     } else if (entry.name.endsWith(".ts")) {
       const file = relative(source, path).replaceAll("\\", "/");
       if (excluded.has(file)) continue;
-      const instrumenter = createInstrumenter({ esModules: true, parserPlugins: ["typescript"], compact: false });
-      modules.set(path, instrumenter.instrumentSync(readFileSync(path, "utf8"), path));
-      coverage[path] = instrumenter.lastFileCoverage();
+      instrument(path);
     }
   }
 }
 
 register(source);
+instrument(resolve("scripts/seed-demo.ts"));
 plugin({
   name: "unit branch coverage",
   setup(build) {
-    build.onLoad({ filter: /[\\/]src[\\/].*\.ts$/ }, ({ path }) => {
+    build.onLoad({ filter: /[\\/]test[\\/][^\\/]+\.test\.ts$/ }, ({ path }) => {
+      const raw = readFileSync(path, "utf8");
+      const contents = raw.replace(/import \{ ([^{}\n]+) \} from "bun:test";/, (line, names: string) => {
+        const imports = names.split(", ").filter((name) => name !== "test");
+        if (imports.length === names.split(", ").length) return line;
+        return `import { ${imports.join(", ")} } from "bun:test";\nimport { tracedTest } from "../scripts/unit-case-trace";\nconst test = tracedTest(import.meta.path);`;
+      });
+      return { contents, loader: "ts" };
+    });
+    build.onLoad({ filter: /[\\/](?:src[\\/].*|scripts[\\/]seed-demo)\.ts$/ }, ({ path }) => {
       const sourcePath = path.split("?")[0];
       const contents = modules.get(sourcePath);
       return { contents: contents ?? readFileSync(sourcePath, "utf8"), loader: "ts" };
